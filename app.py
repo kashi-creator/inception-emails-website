@@ -129,6 +129,11 @@ def insurance():
     return send_from_directory(".", "insurance.html")
 
 
+@app.route("/houdini")
+def houdini():
+    return send_from_directory(".", "houdini.html")
+
+
 # The MSP site moved here whole when the homepage became the umbrella page.
 @app.route("/msp")
 def msp():
