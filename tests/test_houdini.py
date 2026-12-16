@@ -28,10 +28,17 @@ def test_one_way_out_and_it_is_the_call():
     assert len(links) == 1 and links[0].startswith(BOOK)
 
 
-def test_five_examples_and_one_demo_spot():
-    html = page()
-    assert len(re.findall(r"<li>", html)) == 5
-    assert html.count('id="demo"') == 1
+def test_five_examples():
+    assert len(re.findall(r"<li>", page())) == 5
+
+
+def test_no_empty_player_is_ever_shown():
+    html = re.sub(r"<!--.*?-->", "", page(), flags=re.S)
+    if 'id="demo"' in html:
+        src = re.search(r'<video[^>]*\bsrc="/([^"]+)"', html)
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        assert src and os.path.exists(os.path.join(root, src.group(1)))
+    assert "goes here" not in html
 
 
 def test_nothing_that_is_not_allowed():
