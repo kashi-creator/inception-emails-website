@@ -1,13 +1,16 @@
 # Inception Emails
 
-> Inception builds AI systems that find leads, start conversations and take the busywork off a company's best people. Founded by Kashi Keefe in St. Petersburg, Florida.
+> Inception is an AI implementation and lead generation service. Founded by Kashi Keefe in St. Petersburg, Florida.
 
 ## What we do
 
-- Recruit licensed agents: we find licensed insurance agents, start the conversation and hand the interested ones to the agency's recruiter
-- AI calling: we set up an AI voice that calls people who agreed to be called, asks the client's questions and transfers them live to the client's team
-- Cold email that books meetings: we build the list, write the emails and handle the replies
-- AI systems for teams: we automate routine work
+- Cold email at scale: Built to send by the millions. We build the list, write the emails and handle the replies. You take the meetings.
+- AI calls. Live transfers: We set up an AI voice that calls people who agreed to be called. It asks your questions and transfers them live to your closer.
+- Meta ads: Facebook and Instagram ads. We write them, make them, run them and keep testing. Weak ads get cut fast.
+- Content farming: You talk. We edit. One long video becomes a stack of short ones, posted across your channels week after week.
+- Webinars that sell: We work on the invite, the show up, the pitch and the follow up. Then we look at the numbers and go again.
+- Keep the clients you close: For businesses with closers. We build the follow up, the next offer and the retention system, so one sale can turn into years.
+- Websites, SEO and GEO: We build your site and work to get you found on Google and in AI answers. That last part is GEO.
 
 ## Pages
 

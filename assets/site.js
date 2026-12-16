@@ -1,8 +1,8 @@
 (function () {
   var d = document, root = d.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)');
   // menu
-  var menu = d.querySelector('dialog.menu'), open = d.querySelector('[data-menu]');
-  open.addEventListener('click', function () { menu.showModal(); root.style.overflow = 'hidden'; });
+  var menu = d.querySelector('dialog.menu'), opens = d.querySelectorAll('[data-menu]');
+  opens.forEach(function (b) { b.addEventListener('click', function () { menu.showModal(); root.style.overflow = 'hidden'; }); });
   menu.addEventListener('close', function () { root.style.overflow = ''; });
   menu.addEventListener('click', function (e) { if (e.target.closest('a,[data-close]')) menu.close(); });
   // opening film: phone or desktop cut, with a real pause button
@@ -27,7 +27,8 @@
     if (!proof || still.matches) return;
     var r = proof.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
     proof.style.setProperty('--p', Math.min(1, p / .38).toFixed(4));
-    stats.forEach(function (s, i) { s.classList.toggle('now', i === (p < .56 ? 0 : 1)); });
+    var last = stats.length - 1, at = last < 2 ? (p < .56 ? 0 : 1) : Math.min(last, Math.floor(p * (last + 1)));
+    stats.forEach(function (s, i) { s.classList.toggle('now', i === at); });
   }
   addEventListener('scroll', function () { if (!due) { due = true; requestAnimationFrame(frame); } }, { passive: true });
   addEventListener('resize', frame); frame();

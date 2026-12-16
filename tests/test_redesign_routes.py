@@ -47,9 +47,9 @@ def _words(html):
     ("/msp/pricing", "pricing.html"), ("/msp/contact", "contact.html"),
 ])
 def test_msp_copy_is_word_for_word(client, path, source):
-    live = subprocess.run(["git", "show", f"origin/main:{source}"], cwd=ROOT, capture_output=True, text=True)
+    live = subprocess.run(["git", "show", f"0c77f10572c5a3f542be38dc39d5591302b3febf:{source}"], cwd=ROOT, capture_output=True, text=True)
     if live.returncode:
-        pytest.skip("origin/main not available")
+        pytest.skip("0c77f10572c5a3f542be38dc39d5591302b3febf not available")
     html = client.get(path).get_data(as_text=True)
     # The founder photo card is the only addition to the MSP pages.
     html = re.sub(r'<figure class="founder"[\s\S]*?</figure>', "", html)
@@ -74,7 +74,7 @@ def test_new_pages_make_no_banned_claims(client, path):
         assert bad.lower() not in html.lower(), bad
     text = _words(html)
     assert "!" not in text and "—" not in text and "–" not in text
-    assert set(re.findall(r"\$[\d,.]+\w*\+?", text)) <= {"$1M+"}
+    assert set(re.findall(r"\$[\d,.]+\w*\+?", text)) <= {"$1M+", "$10K", "$25K"}
 
 
 @pytest.mark.parametrize("old,new", [
@@ -90,3 +90,19 @@ def test_server_can_serve_more_than_one_visitor_at_once():
     # One sync worker blocks everybody while a browser holds a connection open.
     procfile = open(os.path.join(ROOT, "Procfile"), encoding="utf-8").read()
     assert "--worker-class gthread" in procfile and "--threads 8" in procfile
+
+
+def test_home_says_what_we_are_and_lists_seven_services(client):
+    html = client.get("/").get_data(as_text=True)
+    text = _words(html)
+    assert "Inception is an AI implementation and lead generation service." in text
+    ids = ["email", "calls", "ads", "content", "webinars", "retention", "web"]
+    for i in ids:
+        assert html.count(f'id="{i}"') == 1 and f'href="#{i}"' in html, i
+    assert "We took a crypto community\u2019s email campaign from under $10K a month to over $25K a month." in text
+    order = ['id="who"', 'id="work"', 'id="how"', 'id="proof"', 'id="kashi"', 'id="talk"']
+    assert [html.index(o) for o in order] == sorted(html.index(o) for o in order)
+    assert "people who agreed to be called" in text
+    assert "Cybersecurity companies and managed service providers" in text and "Insurance agency? Start here." in text
+    for bad in ["FDA", " cure", "profit", "%", "licensed agents"]:
+        assert bad not in text, bad
