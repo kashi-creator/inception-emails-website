@@ -4,11 +4,12 @@ import logging
 import os
 import re
 import time
+from html import escape
 from pathlib import Path
 from typing import Any
 
 import requests
-from flask import Flask, jsonify, redirect, request, send_from_directory
+from flask import Flask, Response, jsonify, redirect, request, send_from_directory
 
 from brief import artifact_basename, build_deck_prompt, build_intake_brief
 from ghl_client import GhlClient, GhlClientError
@@ -25,7 +26,7 @@ log = logging.getLogger("inception-emails-site")
 # public asset: source, config, tests, and locally written intake briefs.
 _PRIVATE_SUFFIXES = (".py", ".pyc", ".md", ".cfg", ".toml", ".ini", ".lock")
 _PRIVATE_NAMES = frozenset({"procfile", "requirements.txt", "requirements-dev.txt"})
-_PRIVATE_DIRS = ("briefs/", "tests/", "instance/", "__pycache__/")
+_PRIVATE_DIRS = ("briefs/", "partials/", "tests/", "instance/", "__pycache__/")
 
 
 @app.before_request
@@ -37,10 +38,31 @@ def block_private_files():
         or name.endswith(_PRIVATE_SUFFIXES)
         or name in _PRIVATE_NAMES
         or path.startswith(_PRIVATE_DIRS)
+        or (path in _PEOPLE_PHOTOS and not _show_people())
     ):
         return ("Not found", 404)
 
 GHL_LOCATION_ID = "oPTc9Dv3gSsB3uQmYdBd"
+
+# "Who you work with" cards. Off unless SHOW_PEOPLE=1, so the site can ship
+# without them. While off, the photos are not served either.
+_PEOPLE_PHOTOS = frozenset({"assets/who-bryce.webp", "assets/who-kashi.webp"})
+
+
+def _show_people() -> bool:
+    return os.environ.get("SHOW_PEOPLE", "").strip() == "1"
+
+
+def _page_with_people(page: str, partial: str) -> Response:
+    root = Path(app.root_path)
+    cards = ""
+    if _show_people():
+        cards = (root / "partials" / partial).read_text(encoding="utf-8")
+        # One place to edit. Leave bryce-line.txt empty to drop the line.
+        line = (root / "partials" / "bryce-line.txt").read_text(encoding="utf-8").strip()
+        cards = cards.replace("<!--bryce-line-->", f'<small style="display:block">{escape(line)}</small>' if line else "")
+    html = (root / page).read_text(encoding="utf-8").replace("<!--people-->", cards)
+    return Response(html, mimetype="text/html")
 
 # Where the deterministic Intake Brief + one-click deck prompt are written for
 # local runs. On ephemeral hosts this is best-effort; GHL note is the durable
@@ -99,7 +121,7 @@ def _ghl() -> GhlClient:
 
 @app.route("/")
 def index():
-    return send_from_directory(".", "index.html")
+    return _page_with_people("index.html", "people-home.html")
 
 
 @app.route("/insurance")
@@ -115,7 +137,7 @@ def msp():
 
 @app.route("/msp/about")
 def msp_about():
-    return send_from_directory("msp", "about.html")
+    return _page_with_people("msp/about.html", "people-about.html")
 
 
 @app.route("/msp/pricing")
