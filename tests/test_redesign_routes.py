@@ -104,7 +104,7 @@ def test_home_says_what_we_are_and_lists_seven_services(client):
     assert [html.index(o) for o in order] == sorted(html.index(o) for o in order)
     assert "people who agreed to be called" in text
     assert "Cybersecurity companies and managed service providers" in text and "Insurance agency? Start here." in text
-    assert "2.6% reply rate for insurance recruiting." in text
-    text = text.replace("2.6% reply rate for insurance recruiting.", "")
+    assert "2.6% warm reply rate for insurance recruiting. Half of those people hopped on calls and took next steps." in text
+    text = text.replace("2.6% warm reply rate for insurance recruiting. Half of those people hopped on calls and took next steps.", "")
     for bad in ["FDA", " cure", "profit", "%", "licensed agents"]:
         assert bad not in text, bad
