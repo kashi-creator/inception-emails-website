@@ -102,23 +102,68 @@ def index():
     return send_from_directory(".", "index.html")
 
 
-# The site is MSP-only. The old /msp page was folded into the homepage, and the
-# other industry pages were retired; 301 them all to / so old links, ads and
-# search results still land somewhere useful.
+@app.route("/insurance")
+def insurance():
+    return send_from_directory(".", "insurance.html")
+
+
+# The MSP site moved here whole when the homepage became the umbrella page.
 @app.route("/msp")
-@app.route("/msp.html")
-@app.route("/functional-medicine")
-@app.route("/functional-medicine.html")
-@app.route("/property-maintenance")
-@app.route("/property-maintenance.html")
-@app.route("/dental")
-@app.route("/dental.html")
-@app.route("/life-insurance")
-@app.route("/life-insurance.html")
-@app.route("/mortgage")
-@app.route("/mortgage.html")
-def retired_pages():
-    return redirect("/", code=301)
+def msp():
+    return send_from_directory("msp", "index.html")
+
+
+@app.route("/msp/about")
+def msp_about():
+    return send_from_directory("msp", "about.html")
+
+
+@app.route("/msp/pricing")
+def msp_pricing():
+    return send_from_directory("msp", "pricing.html")
+
+
+@app.route("/msp/contact")
+def msp_contact():
+    return send_from_directory("msp", "contact.html")
+
+
+# Every address the site has ever used keeps working.
+_MOVED = {
+    "msp.html": "/msp",
+    "pricing": "/msp/pricing",
+    "contact": "/msp/contact",
+    "life-insurance": "/insurance",
+    "insurance.html": "/insurance",
+    "functional-medicine": "/",
+    "property-maintenance": "/",
+    "dental": "/",
+    "mortgage": "/",
+}
+
+
+def _keep_tags(target: str) -> str:
+    """Carry utm tags and the like across a redirect."""
+    query = request.query_string.decode("ascii", "ignore")
+    path, _, frag = target.partition("#")
+    return path + (f"?{query}" if query else "") + (f"#{frag}" if frag else "")
+
+
+def _moved(target: str):
+    return lambda: redirect(_keep_tags(target), code=301)
+
+
+for _old, _new in _MOVED.items():
+    _paths = {_old} if _old.endswith(".html") else {_old, f"{_old}.html"}
+    for _path in _paths:
+        app.add_url_rule(f"/{_path}", f"moved_{_path}", _moved(_new))
+
+
+@app.route("/about")
+@app.route("/about.html")
+def about():
+    # Temporary (302): a full company About page may replace this later.
+    return redirect(_keep_tags("/#kashi"), code=302)
 
 
 @app.route("/learn-more")
@@ -132,25 +177,7 @@ def learn_more():
 def apply_form():
     # Renamed to /learn-more; keep /apply as a permanent redirect so old
     # links, ads, and the prior canonical/sitemap entry don't break.
-    return redirect("/learn-more", code=301)
-
-
-@app.route("/about")
-@app.route("/about.html")
-def about():
-    return send_from_directory(".", "about.html")
-
-
-@app.route("/pricing")
-@app.route("/pricing.html")
-def pricing():
-    return send_from_directory(".", "pricing.html")
-
-
-@app.route("/contact")
-@app.route("/contact.html")
-def contact():
-    return send_from_directory(".", "contact.html")
+    return redirect(_keep_tags("/learn-more"), code=301)
 
 
 @app.route("/sitemap.xml")
