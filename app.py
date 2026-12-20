@@ -134,6 +134,12 @@ def houdini():
     return send_from_directory(".", "houdini.html")
 
 
+@app.route("/eterna-presentation")
+@app.route("/eterna-presentation/")
+def eterna_presentation():
+    return send_from_directory(".", "eterna-presentation.html")
+
+
 # The MSP site moved here whole when the homepage became the umbrella page.
 @app.route("/msp")
 def msp():
